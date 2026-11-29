@@ -1,0 +1,27 @@
+[package]
+name = "graphics-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/techton7/graphics-core"
+authors = ["GoCoder <gocoder7@gmail.com>"]
+description = "Shared low-level, host-agnostic WGPU graphics substrate for offscreen rendering, readback, 2D/camera math, and overlay/preview pipelines."
+readme = "README.md"
+keywords = ["wgpu", "graphics", "renderer", "viewport", "offscreen"]
+categories = ["rendering::graphics-api", "graphics"]
+autotests = false
+
+[dependencies]
+wgpu = "30"
+bytemuck = { version = "1", features = ["derive"] }
+glam = "0.29"
+
+[dev-dependencies]
+pollster = "0.4"
+
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
+
+[profile.dev.package."*"]
+opt-level = 3
