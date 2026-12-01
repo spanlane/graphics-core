@@ -1,5 +1,5 @@
-use std::sync::OnceLock;
 use graphics_core::GpuContext;
+use std::sync::OnceLock;
 
 static SHARED_GPU: OnceLock<Option<GpuContext>> = OnceLock::new();
 

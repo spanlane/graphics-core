@@ -31,7 +31,7 @@ impl std::error::Error for GpuInitError {
 /// Shared GPU context wrapping `wgpu::Device` and `wgpu::Queue`.
 ///
 /// Can either own a standalone headless device or adopt external Device/Queue handles
-/// provided by host engines such as Blitz Native or SketchUp plugins.
+/// provided by host engines such as native GUI shells or embedded C/C++ plugins.
 #[derive(Clone)]
 pub struct GpuContext {
     pub device: Arc<wgpu::Device>,
@@ -106,7 +106,7 @@ impl GpuContext {
         let adapter_info = adapter.get_info();
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor {
-                label: Some("tricore_headless_device"),
+                label: Some("graphics_core_headless_device"),
                 ..Default::default()
             })
             .await

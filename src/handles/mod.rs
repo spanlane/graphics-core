@@ -1,7 +1,7 @@
 //! Renderer-owned handles and controllers for smooth motion interpolation (kinetocore / kinetoxus).
 
-use std::sync::{Arc, RwLock};
 use glam::Vec3;
+use std::sync::{Arc, RwLock};
 
 /// Thread-safe animatable camera controller handle.
 #[derive(Clone)]

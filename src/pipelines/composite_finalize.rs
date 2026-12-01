@@ -183,7 +183,7 @@ fn create_depth_stamp_pipeline(
     depth_format: wgpu::TextureFormat,
 ) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("tricore_composite_stamp_depth"),
+        label: Some("graphics_core_composite_stamp_depth"),
         layout: Some(layout),
         vertex: wgpu::VertexState {
             module: shader,
@@ -255,16 +255,16 @@ impl CompositeFinalizePipeline {
         depth_format: Option<wgpu::TextureFormat>,
     ) -> Self {
         let composite_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("tricore_composite_finalize_shader"),
+            label: Some("graphics_core_composite_finalize_shader"),
             source: wgpu::ShaderSource::Wgsl(COMPOSITE_WGSL.into()),
         });
         let single_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("tricore_single_finalize_shader"),
+            label: Some("graphics_core_single_finalize_shader"),
             source: wgpu::ShaderSource::Wgsl(SINGLE_WGSL.into()),
         });
 
         let composite_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_composite_finalize_bgl"),
+            label: Some("graphics_core_composite_finalize_bgl"),
             entries: &[
                 texture_layout_entry(0),
                 texture_layout_entry(1),
@@ -272,12 +272,12 @@ impl CompositeFinalizePipeline {
             ],
         });
         let single_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_single_finalize_bgl"),
+            label: Some("graphics_core_single_finalize_bgl"),
             entries: &[texture_layout_entry(0), sampler_layout_entry(1)],
         });
 
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("tricore_composite_finalize_sampler"),
+            label: Some("graphics_core_composite_finalize_sampler"),
             mag_filter: wgpu::FilterMode::Nearest,
             min_filter: wgpu::FilterMode::Nearest,
             mipmap_filter: wgpu::MipmapFilterMode::Nearest,
@@ -285,12 +285,12 @@ impl CompositeFinalizePipeline {
         });
 
         let composite_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_composite_finalize_layout"),
+            label: Some("graphics_core_composite_finalize_layout"),
             bind_group_layouts: &[Some(&composite_bgl)],
             immediate_size: 0,
         });
         let single_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_single_finalize_layout"),
+            label: Some("graphics_core_single_finalize_layout"),
             bind_group_layouts: &[Some(&single_bgl)],
             immediate_size: 0,
         });
@@ -304,7 +304,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_ss_s",
-                        "tricore_composite_ss_s",
+                        "graphics_core_composite_ss_s",
                     ),
                     create_fullscreen_color_pipeline(
                         device,
@@ -312,7 +312,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_ss_p",
-                        "tricore_composite_ss_p",
+                        "graphics_core_composite_ss_p",
                     ),
                 ],
                 [
@@ -322,7 +322,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_sp_s",
-                        "tricore_composite_sp_s",
+                        "graphics_core_composite_sp_s",
                     ),
                     create_fullscreen_color_pipeline(
                         device,
@@ -330,7 +330,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_sp_p",
-                        "tricore_composite_sp_p",
+                        "graphics_core_composite_sp_p",
                     ),
                 ],
             ],
@@ -342,7 +342,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_ps_s",
-                        "tricore_composite_ps_s",
+                        "graphics_core_composite_ps_s",
                     ),
                     create_fullscreen_color_pipeline(
                         device,
@@ -350,7 +350,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_ps_p",
-                        "tricore_composite_ps_p",
+                        "graphics_core_composite_ps_p",
                     ),
                 ],
                 [
@@ -360,7 +360,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_pp_s",
-                        "tricore_composite_pp_s",
+                        "graphics_core_composite_pp_s",
                     ),
                     create_fullscreen_color_pipeline(
                         device,
@@ -368,7 +368,7 @@ impl CompositeFinalizePipeline {
                         &composite_shader,
                         dst_format,
                         "fs_pp_p",
-                        "tricore_composite_pp_p",
+                        "graphics_core_composite_pp_p",
                     ),
                 ],
             ],
@@ -382,7 +382,7 @@ impl CompositeFinalizePipeline {
                     &single_shader,
                     dst_format,
                     "fs_s_s",
-                    "tricore_single_s_s",
+                    "graphics_core_single_s_s",
                 ),
                 create_fullscreen_color_pipeline(
                     device,
@@ -390,7 +390,7 @@ impl CompositeFinalizePipeline {
                     &single_shader,
                     dst_format,
                     "fs_s_p",
-                    "tricore_single_s_p",
+                    "graphics_core_single_s_p",
                 ),
             ],
             [
@@ -400,7 +400,7 @@ impl CompositeFinalizePipeline {
                     &single_shader,
                     dst_format,
                     "fs_p_s",
-                    "tricore_single_p_s",
+                    "graphics_core_single_p_s",
                 ),
                 create_fullscreen_color_pipeline(
                     device,
@@ -408,13 +408,13 @@ impl CompositeFinalizePipeline {
                     &single_shader,
                     dst_format,
                     "fs_p_p",
-                    "tricore_single_p_p",
+                    "graphics_core_single_p_p",
                 ),
             ],
         ];
 
-        let depth_stamp_pipeline =
-            depth_format.map(|df| create_depth_stamp_pipeline(device, &single_layout, &single_shader, df));
+        let depth_stamp_pipeline = depth_format
+            .map(|df| create_depth_stamp_pipeline(device, &single_layout, &single_shader, df));
 
         Self {
             composite_bgl,
@@ -434,7 +434,7 @@ impl CompositeFinalizePipeline {
         overlay_view: &wgpu::TextureView,
     ) -> wgpu::BindGroup {
         device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("tricore_composite_finalize_bg"),
+            label: Some("graphics_core_composite_finalize_bg"),
             layout: &self.composite_bgl,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -460,7 +460,7 @@ impl CompositeFinalizePipeline {
         src_view: &wgpu::TextureView,
     ) -> wgpu::BindGroup {
         device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("tricore_single_finalize_bg"),
+            label: Some("graphics_core_single_finalize_bg"),
             layout: &self.single_bgl,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -522,7 +522,7 @@ impl CompositeFinalizePipeline {
             dst_view,
             pipeline,
             bind_group,
-            "tricore_composite_finalize_pass",
+            "graphics_core_composite_finalize_pass",
         );
     }
 
@@ -540,7 +540,14 @@ impl CompositeFinalizePipeline {
         output_alpha: OutputAlphaMode,
     ) {
         let bg = self.create_composite_bind_group(device, base_view, overlay_view);
-        self.composite_with_bind_group(encoder, dst_view, &bg, base_alpha, overlay_alpha, output_alpha);
+        self.composite_with_bind_group(
+            encoder,
+            dst_view,
+            &bg,
+            base_alpha,
+            overlay_alpha,
+            output_alpha,
+        );
     }
 
     /// Finalizes a single source texture into `dst_view` (`LoadOp::DontCare`).
@@ -559,7 +566,7 @@ impl CompositeFinalizePipeline {
             dst_view,
             pipeline,
             bind_group,
-            "tricore_single_finalize_pass",
+            "graphics_core_single_finalize_pass",
         );
     }
 
@@ -589,7 +596,7 @@ impl CompositeFinalizePipeline {
             .as_ref()
             .ok_or(CompositeFinalizeError::DepthPipelineNotConfigured)?;
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("tricore_composite_stamp_depth_pass"),
+            label: Some("graphics_core_composite_stamp_depth_pass"),
             color_attachments: &[],
             depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                 view: depth_view,

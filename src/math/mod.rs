@@ -32,7 +32,12 @@ pub struct ViewportRect {
 
 impl ViewportRect {
     pub fn new(x: f32, y: f32, width: f32, height: f32) -> Self {
-        Self { x, y, width, height }
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
     }
 
     /// Converts a pixel coordinate within this viewport into Normalized Device Coordinates (NDC).
@@ -63,11 +68,7 @@ pub fn viewport_to_world_2d(
 }
 
 /// Transforms a 2D world point into viewport pixel coordinates.
-pub fn world_to_viewport_2d(
-    world_pt: Vec2,
-    viewport: ViewportRect,
-    view_proj: Mat4,
-) -> Vec2 {
+pub fn world_to_viewport_2d(world_pt: Vec2, viewport: ViewportRect, view_proj: Mat4) -> Vec2 {
     let clip = view_proj * Vec4::new(world_pt.x, world_pt.y, 0.0, 1.0);
     if clip.w.abs() < 1e-6 {
         return Vec2::ZERO;
@@ -77,11 +78,7 @@ pub fn world_to_viewport_2d(
 }
 
 /// Unprojects a 2D viewport point into a 3D ray for object picking.
-pub fn viewport_to_ray(
-    viewport_pt: Vec2,
-    viewport: ViewportRect,
-    inv_view_proj: Mat4,
-) -> Ray3D {
+pub fn viewport_to_ray(viewport_pt: Vec2, viewport: ViewportRect, inv_view_proj: Mat4) -> Ray3D {
     let ndc = viewport.pixel_to_ndc(viewport_pt);
     // Near plane (NDC z = 0.0 in WGPU standard [0, 1] depth range)
     let p_near = inv_view_proj.project_point3(Vec3::new(ndc.x, ndc.y, 0.0));

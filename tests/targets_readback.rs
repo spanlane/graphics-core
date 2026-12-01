@@ -17,7 +17,11 @@ fn offscreen_target_storage_binding_and_ensure_dimensions() {
         wgpu::TextureFormat::Rgba8Unorm,
         Some(wgpu::TextureFormat::Depth32Float),
     );
-    assert!(target.color_usage.contains(wgpu::TextureUsages::STORAGE_BINDING));
+    assert!(
+        target
+            .color_usage
+            .contains(wgpu::TextureUsages::STORAGE_BINDING)
+    );
     assert_eq!(target.color_texture.width(), 16);
     assert_eq!(target.color_texture.height(), 16);
     assert!(target.depth_texture.is_some());
@@ -30,10 +34,17 @@ fn offscreen_target_storage_binding_and_ensure_dimensions() {
     assert!(target.ensure_dimensions(&gpu.device, TargetDimensions::new(24, 18, 1.0)));
     assert_eq!(target.color_texture.width(), 24);
     assert_eq!(target.color_texture.height(), 18);
-    assert!(target.color_usage.contains(wgpu::TextureUsages::STORAGE_BINDING));
+    assert!(
+        target
+            .color_usage
+            .contains(wgpu::TextureUsages::STORAGE_BINDING)
+    );
     assert_eq!(target.depth_format, Some(wgpu::TextureFormat::Depth32Float));
     assert_eq!(
-        target.depth_texture.as_ref().map(|t| (t.width(), t.height())),
+        target
+            .depth_texture
+            .as_ref()
+            .map(|t| (t.width(), t.height())),
         Some((24, 18))
     );
 
@@ -44,7 +55,11 @@ fn offscreen_target_storage_binding_and_ensure_dimensions() {
         None,
         OffscreenTargetOptions::storage_compatible().color_usage,
     );
-    assert!(custom.color_usage.contains(wgpu::TextureUsages::STORAGE_BINDING));
+    assert!(
+        custom
+            .color_usage
+            .contains(wgpu::TextureUsages::STORAGE_BINDING)
+    );
     assert!(custom.depth_texture.is_none());
 }
 

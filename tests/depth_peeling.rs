@@ -1,9 +1,9 @@
 use glam::{Mat4, Vec3};
 use graphics_core::{
-    wgpu, ChannelSwizzle, CompositeFinalizePipeline, DepthReadbackOptions, DepthReadbackSurface,
+    ChannelSwizzle, CompositeFinalizePipeline, DepthReadbackOptions, DepthReadbackSurface,
     OccluderDrawGroup, OccluderInstance, OccluderVertex3D, OffscreenTarget, OutputAlphaMode,
     Preview3dPassData, Preview3dPipeline, PreviewVertex3D, ReadbackOptions, ReadbackSurface,
-    SceneOccluderBatch, SourceAlphaMode, TargetDimensions,
+    SceneOccluderBatch, SourceAlphaMode, TargetDimensions, wgpu,
 };
 
 use crate::shared_gpu;
@@ -145,10 +145,22 @@ fn p65_g1_sloped_single_layer_zero_self_peeling() {
     let expected_g = (0.8_f32 * 255.0).round() as i32;
     let expected_b = (0.4_f32 * 255.0).round() as i32;
     let expected_a = (0.5_f32 * 255.0).round() as i32;
-    assert!((first_rgba[0] as i32 - expected_r).abs() <= 2, "got {first_rgba:?}");
-    assert!((first_rgba[1] as i32 - expected_g).abs() <= 2, "got {first_rgba:?}");
-    assert!((first_rgba[2] as i32 - expected_b).abs() <= 2, "got {first_rgba:?}");
-    assert!((first_rgba[3] as i32 - expected_a).abs() <= 2, "got {first_rgba:?}");
+    assert!(
+        (first_rgba[0] as i32 - expected_r).abs() <= 2,
+        "got {first_rgba:?}"
+    );
+    assert!(
+        (first_rgba[1] as i32 - expected_g).abs() <= 2,
+        "got {first_rgba:?}"
+    );
+    assert!(
+        (first_rgba[2] as i32 - expected_b).abs() <= 2,
+        "got {first_rgba:?}"
+    );
+    assert!(
+        (first_rgba[3] as i32 - expected_a).abs() <= 2,
+        "got {first_rgba:?}"
+    );
 }
 
 /// P65-G2: Mid-depth Pass A0 occluder between front Red (z=0.3) and back Green (z=0.7) in both
@@ -166,10 +178,18 @@ fn p65_g2_mid_depth_occluder_zero_noise_and_zero_green_bleed() {
 
     // Pass A0 opaque scene occluder on the left half (NDC x in [-1.0, 0.0]) at z = 0.5.
     let occ_verts = [
-        OccluderVertex3D { position: [-1.0, -1.0, 0.5] },
-        OccluderVertex3D { position: [0.0, -1.0, 0.5] },
-        OccluderVertex3D { position: [0.0, 1.0, 0.5] },
-        OccluderVertex3D { position: [-1.0, 1.0, 0.5] },
+        OccluderVertex3D {
+            position: [-1.0, -1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [0.0, -1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [0.0, 1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [-1.0, 1.0, 0.5],
+        },
     ];
     let occ_indices = [0_u32, 1, 2, 0, 2, 3];
     let occ_instances = [OccluderInstance {
@@ -230,37 +250,72 @@ fn p65_g2_mid_depth_occluder_zero_noise_and_zero_green_bleed() {
         Some(&occluder_batch),
     );
 
-    assert_eq!(fwd_px, rev_px, "P65-G2: OIT color must be identical in forward and reverse order");
-    assert_eq!(fwd_z, rev_z, "P65-G2: OIT depth must be identical in forward and reverse order");
+    assert_eq!(
+        fwd_px, rev_px,
+        "P65-G2: OIT color must be identical in forward and reverse order"
+    );
+    assert_eq!(
+        fwd_z, rev_z,
+        "P65-G2: OIT depth must be identical in forward and reverse order"
+    );
 
     // Left half (over Pass A0 occluder): 100% uniform smooth Red (straight = (255, 0, 0, 128)), zero green bleed.
     let ref_occ = &fwd_px[(16 * w + 8) as usize * 4..(16 * w + 8) as usize * 4 + 4];
-    assert!(ref_occ[0] >= 253 && ref_occ[1] == 0 && ref_occ[2] == 0, "over occluder must be pure Red, got {ref_occ:?}");
-    assert!((ref_occ[3] as i32 - 128).abs() <= 2, "over occluder alpha must be ~0.5 (128), got {ref_occ:?}");
+    assert!(
+        ref_occ[0] >= 253 && ref_occ[1] == 0 && ref_occ[2] == 0,
+        "over occluder must be pure Red, got {ref_occ:?}"
+    );
+    assert!(
+        (ref_occ[3] as i32 - 128).abs() <= 2,
+        "over occluder alpha must be ~0.5 (128), got {ref_occ:?}"
+    );
 
     for y in 0..h {
         for x in 0..(w / 2 - 1) {
             let i = (y * w + x) as usize;
             let px = &fwd_px[i * 4..i * 4 + 4];
-            assert_eq!(px, ref_occ, "P65-G2: non-zero variance over occluder at ({x},{y})");
-            assert!((fwd_z[i] - 0.3).abs() < 1e-4, "P65-G2: expected frag_depth ≈ 0.3 at ({x},{y}), got {}", fwd_z[i]);
+            assert_eq!(
+                px, ref_occ,
+                "P65-G2: non-zero variance over occluder at ({x},{y})"
+            );
+            assert!(
+                (fwd_z[i] - 0.3).abs() < 1e-4,
+                "P65-G2: expected frag_depth ≈ 0.3 at ({x},{y}), got {}",
+                fwd_z[i]
+            );
         }
     }
 
     // Right half (outside occluder): 100% uniform smooth Porter-Duff Over:
     // premul = (0.5, 0.25, 0.0, 0.75) -> straight = (2/3, 1/3, 0.0, 0.75) -> ~(170, 85, 0, 191).
     let ref_out = &fwd_px[(16 * w + 48) as usize * 4..(16 * w + 48) as usize * 4 + 4];
-    assert!((ref_out[0] as i32 - 170).abs() <= 2, "outside occluder R mismatch: {ref_out:?}");
-    assert!((ref_out[1] as i32 - 85).abs() <= 2, "outside occluder G mismatch: {ref_out:?}");
+    assert!(
+        (ref_out[0] as i32 - 170).abs() <= 2,
+        "outside occluder R mismatch: {ref_out:?}"
+    );
+    assert!(
+        (ref_out[1] as i32 - 85).abs() <= 2,
+        "outside occluder G mismatch: {ref_out:?}"
+    );
     assert_eq!(ref_out[2], 0, "outside occluder B mismatch: {ref_out:?}");
-    assert!((ref_out[3] as i32 - 191).abs() <= 2, "outside occluder A mismatch: {ref_out:?}");
+    assert!(
+        (ref_out[3] as i32 - 191).abs() <= 2,
+        "outside occluder A mismatch: {ref_out:?}"
+    );
 
     for y in 0..h {
         for x in (w / 2 + 1)..w {
             let i = (y * w + x) as usize;
             let px = &fwd_px[i * 4..i * 4 + 4];
-            assert_eq!(px, ref_out, "P65-G2: non-zero variance outside occluder at ({x},{y})");
-            assert!((fwd_z[i] - 0.3).abs() < 1e-4, "P65-G2: expected frag_depth ≈ 0.3 at ({x},{y}), got {}", fwd_z[i]);
+            assert_eq!(
+                px, ref_out,
+                "P65-G2: non-zero variance outside occluder at ({x},{y})"
+            );
+            assert!(
+                (fwd_z[i] - 0.3).abs() < 1e-4,
+                "P65-G2: expected frag_depth ≈ 0.3 at ({x},{y}), got {}",
+                fwd_z[i]
+            );
         }
     }
 }
@@ -277,17 +332,25 @@ fn p65_g3_coplanar_preview_survives_and_behind_wall_clipped() {
         Some(wgpu::TextureFormat::Depth32Float),
     );
 
-    // Perspective camera (SketchUp inches): eye at (0, 0, 200) looking at (0, 0, 0), near = 1 in, far = 1000 in.
+    // Perspective camera (world units in inches): eye at (0, 0, 200) looking at (0, 0, 0), near = 1 in, far = 1000 in.
     let view = Mat4::look_at_rh(Vec3::new(0.0, 0.0, 200.0), Vec3::ZERO, Vec3::Y);
     let proj = Mat4::perspective_rh(45.0_f32.to_radians(), 1.0, 1.0, 1000.0);
     let view_proj = proj * view;
 
     // Pass A0 wall covering full viewport at z_world = 0.0 (200 in from camera).
     let occ_verts = [
-        OccluderVertex3D { position: [-100.0, -100.0, 0.0] },
-        OccluderVertex3D { position: [100.0, -100.0, 0.0] },
-        OccluderVertex3D { position: [100.0, 100.0, 0.0] },
-        OccluderVertex3D { position: [-100.0, 100.0, 0.0] },
+        OccluderVertex3D {
+            position: [-100.0, -100.0, 0.0],
+        },
+        OccluderVertex3D {
+            position: [100.0, -100.0, 0.0],
+        },
+        OccluderVertex3D {
+            position: [100.0, 100.0, 0.0],
+        },
+        OccluderVertex3D {
+            position: [-100.0, 100.0, 0.0],
+        },
     ];
     let occ_indices = [0_u32, 1, 2, 0, 2, 3];
     let occ_instances = [OccluderInstance {
@@ -341,10 +404,16 @@ fn p65_g3_coplanar_preview_survives_and_behind_wall_clipped() {
     let left_idx = (32 * w + 16) as usize;
     let left_px = &pixels[left_idx * 4..left_idx * 4 + 4];
     assert!(
-        left_px[0] == 0 && left_px[1] == 0 && left_px[2] >= 253 && (left_px[3] as i32 - 128).abs() <= 2,
+        left_px[0] == 0
+            && left_px[1] == 0
+            && left_px[2] >= 253
+            && (left_px[3] as i32 - 128).abs() <= 2,
         "P65-G3: coplanar preview quad must survive Pass A0 depth bias, got {left_px:?}"
     );
-    assert!(depths[left_idx] < 1.0, "P65-G3: coplanar preview must write depth < 1.0");
+    assert!(
+        depths[left_idx] < 1.0,
+        "P65-G3: coplanar preview must write depth < 1.0"
+    );
 
     // Sample right half (1 in behind wall): must be completely clipped.
     let right_idx = (32 * w + 48) as usize;
@@ -354,7 +423,10 @@ fn p65_g3_coplanar_preview_survives_and_behind_wall_clipped() {
         &[0, 0, 0, 0],
         "P65-G3: preview quad 1 in behind wall must be clipped, got {right_px:?}"
     );
-    assert_eq!(depths[right_idx], 1.0, "P65-G3: clipped pixel must have depth == 1.0");
+    assert_eq!(
+        depths[right_idx], 1.0,
+        "P65-G3: clipped pixel must have depth == 1.0"
+    );
 }
 
 /// P65-G4: Per-group section plane clipping (`plane = [0, 0, -1, 10]`), unclipped sibling instance,
@@ -372,16 +444,28 @@ fn p65_g4_per_group_section_plane_and_mirrored_instance() {
 
     // Orthographic camera looking along +Y at the XZ plane:
     // world x in [-15, 15], world z in [0, 20] (z = 10 is vertical center; top half is z > 10, bottom is z < 10).
-    let view = Mat4::look_at_rh(Vec3::new(0.0, -20.0, 10.0), Vec3::new(0.0, 0.0, 10.0), Vec3::Z);
+    let view = Mat4::look_at_rh(
+        Vec3::new(0.0, -20.0, 10.0),
+        Vec3::new(0.0, 0.0, 10.0),
+        Vec3::Z,
+    );
     let proj = Mat4::orthographic_rh(-15.0, 15.0, -10.0, 10.0, 1.0, 50.0);
     let view_proj = proj * view;
 
     // Shared unit column mesh in local space: x in [-4, 4], y = 0, z in [0, 20].
     let occ_verts = [
-        OccluderVertex3D { position: [-4.0, 0.0, 0.0] },
-        OccluderVertex3D { position: [4.0, 0.0, 0.0] },
-        OccluderVertex3D { position: [4.0, 0.0, 20.0] },
-        OccluderVertex3D { position: [-4.0, 0.0, 20.0] },
+        OccluderVertex3D {
+            position: [-4.0, 0.0, 0.0],
+        },
+        OccluderVertex3D {
+            position: [4.0, 0.0, 0.0],
+        },
+        OccluderVertex3D {
+            position: [4.0, 0.0, 20.0],
+        },
+        OccluderVertex3D {
+            position: [-4.0, 0.0, 20.0],
+        },
     ];
     let occ_indices = [0_u32, 1, 2, 0, 2, 3];
 
@@ -451,22 +535,49 @@ fn p65_g4_per_group_section_plane_and_mirrored_instance() {
     // Columns: x = 16 (left), x = 48 (center mirrored), x = 80 (right unclipped).
     let px_at = |x: u32, y: u32| -> [u8; 4] {
         let i = (y * w + x) as usize;
-        [pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2], pixels[i * 4 + 3]]
+        [
+            pixels[i * 4],
+            pixels[i * 4 + 1],
+            pixels[i * 4 + 2],
+            pixels[i * 4 + 3],
+        ]
     };
 
     // Left (clipped): top visible (Green, a ≈ 128), bottom occluded (transparent).
     let left_top = px_at(16, 16);
-    assert!(left_top[1] >= 253 && (left_top[3] as i32 - 128).abs() <= 2, "P65-G4: left top should be visible Green, got {left_top:?}");
-    assert_eq!(px_at(16, 48), [0, 0, 0, 0], "P65-G4: left bottom should be occluded");
+    assert!(
+        left_top[1] >= 253 && (left_top[3] as i32 - 128).abs() <= 2,
+        "P65-G4: left top should be visible Green, got {left_top:?}"
+    );
+    assert_eq!(
+        px_at(16, 48),
+        [0, 0, 0, 0],
+        "P65-G4: left bottom should be occluded"
+    );
 
     // Center (mirrored det(M) < 0, clipped): top visible (Green, a ≈ 128), bottom occluded.
     let center_top = px_at(48, 16);
-    assert!(center_top[1] >= 253 && (center_top[3] as i32 - 128).abs() <= 2, "P65-G4: mirrored center top should be visible Green, got {center_top:?}");
-    assert_eq!(px_at(48, 48), [0, 0, 0, 0], "P65-G4: mirrored center bottom should be occluded");
+    assert!(
+        center_top[1] >= 253 && (center_top[3] as i32 - 128).abs() <= 2,
+        "P65-G4: mirrored center top should be visible Green, got {center_top:?}"
+    );
+    assert_eq!(
+        px_at(48, 48),
+        [0, 0, 0, 0],
+        "P65-G4: mirrored center bottom should be occluded"
+    );
 
     // Right (unclipped): both top and bottom occluded.
-    assert_eq!(px_at(80, 16), [0, 0, 0, 0], "P65-G4: unclipped right top should be occluded");
-    assert_eq!(px_at(80, 48), [0, 0, 0, 0], "P65-G4: unclipped right bottom should be occluded");
+    assert_eq!(
+        px_at(80, 16),
+        [0, 0, 0, 0],
+        "P65-G4: unclipped right top should be occluded"
+    );
+    assert_eq!(
+        px_at(80, 48),
+        [0, 0, 0, 0],
+        "P65-G4: unclipped right bottom should be occluded"
+    );
 }
 
 /// P65-G5: Opaque 1px line clipped behind Pass A0 occluder and 100% solid in front;
@@ -487,10 +598,18 @@ fn p65_g5_opaque_line_clipping_and_k5_tail_smoothness() {
     // Back opaque cyan line at z = 0.8 (y = -0.25 -> row ~40) must be completely clipped.
     // Translucent backdrop at z = 0.9 triggers the depth-peel + Pass A0 pipeline.
     let occ_verts = [
-        OccluderVertex3D { position: [-1.0, -1.0, 0.5] },
-        OccluderVertex3D { position: [1.0, -1.0, 0.5] },
-        OccluderVertex3D { position: [1.0, 1.0, 0.5] },
-        OccluderVertex3D { position: [-1.0, 1.0, 0.5] },
+        OccluderVertex3D {
+            position: [-1.0, -1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [1.0, -1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [1.0, 1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [-1.0, 1.0, 0.5],
+        },
     ];
     let occ_indices = [0_u32, 1, 2, 0, 2, 3];
     let occ_instances = [OccluderInstance {
@@ -545,19 +664,33 @@ fn p65_g5_opaque_line_clipping_and_k5_tail_smoothness() {
             let i = (y * w + x) as usize;
             let px = &pixels[i * 4..i * 4 + 4];
             if (depths[i] - 0.2).abs() < 1e-3 {
-                assert_eq!(px, &[255, 255, 0, 255], "P65-G5: front line pixel ({x},{y}) must be solid yellow");
+                assert_eq!(
+                    px,
+                    &[255, 255, 0, 255],
+                    "P65-G5: front line pixel ({x},{y}) must be solid yellow"
+                );
                 row_yellow += 1;
             } else {
                 // Everything else (including back cyan line at z=0.8 and blue quad at z=0.9) is occluded by Pass A0.
-                assert_eq!(px, &[0, 0, 0, 0], "P65-G5: occluded pixel ({x},{y}) must be transparent, got {px:?}");
+                assert_eq!(
+                    px,
+                    &[0, 0, 0, 0],
+                    "P65-G5: occluded pixel ({x},{y}) must be transparent, got {px:?}"
+                );
             }
         }
         if row_yellow > 0 {
-            assert_eq!(row_yellow, w as usize, "P65-G5: front line row {y} must have zero dotting");
+            assert_eq!(
+                row_yellow, w as usize,
+                "P65-G5: front line row {y} must have zero dotting"
+            );
             front_line_pixels += row_yellow;
         }
     }
-    assert!(front_line_pixels >= w as usize, "P65-G5: expected at least one full solid front line row");
+    assert!(
+        front_line_pixels >= w as usize,
+        "P65-G5: expected at least one full solid front line row"
+    );
 
     // Part B: k = 5 overlapping translucent quads at far perspective depth z in [0.996, 0.9995].
     let layers = [
@@ -599,14 +732,34 @@ fn p65_g5_opaque_line_clipping_and_k5_tail_smoothness() {
     let exp_a = (0.96875_f64 * 255.0).round() as i32;
 
     let ref_px = &k5_pixels[0..4];
-    assert!((ref_px[0] as i32 - exp_r).abs() <= 3, "P65-G5 k=5 R mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})");
-    assert!((ref_px[1] as i32 - exp_g).abs() <= 3, "P65-G5 k=5 G mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})");
-    assert!((ref_px[2] as i32 - exp_b).abs() <= 3, "P65-G5 k=5 B mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})");
-    assert!((ref_px[3] as i32 - exp_a).abs() <= 3, "P65-G5 k=5 A mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})");
+    assert!(
+        (ref_px[0] as i32 - exp_r).abs() <= 3,
+        "P65-G5 k=5 R mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})"
+    );
+    assert!(
+        (ref_px[1] as i32 - exp_g).abs() <= 3,
+        "P65-G5 k=5 G mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})"
+    );
+    assert!(
+        (ref_px[2] as i32 - exp_b).abs() <= 3,
+        "P65-G5 k=5 B mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})"
+    );
+    assert!(
+        (ref_px[3] as i32 - exp_a).abs() <= 3,
+        "P65-G5 k=5 A mismatch: got {ref_px:?}, exp ({exp_r},{exp_g},{exp_b},{exp_a})"
+    );
 
     for i in 0..(w * h) as usize {
-        assert_eq!(&k5_pixels[i * 4..i * 4 + 4], ref_px, "P65-G5: k=5 smooth OIT must have 0 variance at pixel {i}");
-        assert!((k5_depths[i] - 0.9960).abs() < 1e-4, "P65-G5: k=5 first_z must be ≈ 0.9960, got {}", k5_depths[i]);
+        assert_eq!(
+            &k5_pixels[i * 4..i * 4 + 4],
+            ref_px,
+            "P65-G5: k=5 smooth OIT must have 0 variance at pixel {i}"
+        );
+        assert!(
+            (k5_depths[i] - 0.9960).abs() < 1e-4,
+            "P65-G5: k=5 first_z must be ≈ 0.9960, got {}",
+            k5_depths[i]
+        );
     }
 }
 
@@ -626,10 +779,18 @@ fn p65_g6_revision_buffer_reuse_and_zero_translucent_fast_path() {
     assert_eq!(preview.occluder_upload_count(), 0);
 
     let occ_verts = [
-        OccluderVertex3D { position: [-1.0, -1.0, 0.5] },
-        OccluderVertex3D { position: [1.0, -1.0, 0.5] },
-        OccluderVertex3D { position: [1.0, 1.0, 0.5] },
-        OccluderVertex3D { position: [-1.0, 1.0, 0.5] },
+        OccluderVertex3D {
+            position: [-1.0, -1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [1.0, -1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [1.0, 1.0, 0.5],
+        },
+        OccluderVertex3D {
+            position: [-1.0, 1.0, 0.5],
+        },
     ];
     let occ_indices = [0_u32, 1, 2, 0, 2, 3];
     let occ_instances = [OccluderInstance {
@@ -666,8 +827,15 @@ fn p65_g6_revision_buffer_reuse_and_zero_translucent_fast_path() {
         },
         Some(&batch),
     );
-    assert!(!preview.has_depth_peel_scratch(), "P65-G6: zero-translucent fast path must not allocate scratch");
-    assert_eq!(preview.occluder_upload_count(), 0, "P65-G6: zero-translucent fast path must not upload occluders");
+    assert!(
+        !preview.has_depth_peel_scratch(),
+        "P65-G6: zero-translucent fast path must not allocate scratch"
+    );
+    assert_eq!(
+        preview.occluder_upload_count(),
+        0,
+        "P65-G6: zero-translucent fast path must not upload occluders"
+    );
     let center = (16 * w + 16) as usize;
     assert_eq!(&pixels[center * 4..center * 4 + 4], &[0, 255, 0, 255]);
     assert!((depths[center] - 0.4).abs() < 1e-4);
@@ -679,21 +847,49 @@ fn p65_g6_revision_buffer_reuse_and_zero_translucent_fast_path() {
         translucent_indices: Some(&trans_i),
         ..Default::default()
     };
-    let _ = render_and_readback_straight(w, h, &mut preview, Mat4::IDENTITY, &trans_data, Some(&batch));
+    let _ = render_and_readback_straight(
+        w,
+        h,
+        &mut preview,
+        Mat4::IDENTITY,
+        &trans_data,
+        Some(&batch),
+    );
     assert!(preview.has_depth_peel_scratch());
     assert_eq!(preview.occluder_upload_count(), 1);
 
     // 3) Repeated render with same revision = 1 -> 0 re-uploads.
-    let _ = render_and_readback_straight(w, h, &mut preview, Mat4::IDENTITY, &trans_data, Some(&batch));
+    let _ = render_and_readback_straight(
+        w,
+        h,
+        &mut preview,
+        Mat4::IDENTITY,
+        &trans_data,
+        Some(&batch),
+    );
     assert_eq!(preview.occluder_upload_count(), 1);
 
     // 4) Revision bump to 2 -> uploads again (count == 2).
     batch.revision = 2;
-    let _ = render_and_readback_straight(w, h, &mut preview, Mat4::IDENTITY, &trans_data, Some(&batch));
+    let _ = render_and_readback_straight(
+        w,
+        h,
+        &mut preview,
+        Mat4::IDENTITY,
+        &trans_data,
+        Some(&batch),
+    );
     assert_eq!(preview.occluder_upload_count(), 2);
 
     // 5) clear_occluder_cache forces re-upload even on same revision = 2 (count == 3).
     preview.clear_occluder_cache();
-    let _ = render_and_readback_straight(w, h, &mut preview, Mat4::IDENTITY, &trans_data, Some(&batch));
+    let _ = render_and_readback_straight(
+        w,
+        h,
+        &mut preview,
+        Mat4::IDENTITY,
+        &trans_data,
+        Some(&batch),
+    );
     assert_eq!(preview.occluder_upload_count(), 3);
 }

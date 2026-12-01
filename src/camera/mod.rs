@@ -172,14 +172,17 @@ impl Camera2D {
     }
 }
 
-/// Raw camera definition for injecting pre-computed matrices from external hosts (e.g. SketchUp C SDK).
+/// Raw camera definition for injecting pre-computed matrices from external hosts (e.g. CAD or C/C++ viewports).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RawCamera {
     pub view: Mat4,
     pub proj: Mat4,
 }
 
-fn gl_row_major_to_dmat4s(view_row_major: &[f64; 16], proj_row_major: &[f64; 16]) -> (DMat4, DMat4) {
+fn gl_row_major_to_dmat4s(
+    view_row_major: &[f64; 16],
+    proj_row_major: &[f64; 16],
+) -> (DMat4, DMat4) {
     let mut remapped_proj = *proj_row_major;
     // OpenGL NDC Z in [-1, 1] -> WGPU NDC Z in [0, 1]: Z_wgpu = 0.5 * Z_gl + 0.5 * W_gl.
     for col in 0..4 {
@@ -240,7 +243,10 @@ mod tests {
         let screen = Vec2::new(317.0, 412.0);
         let world = cam.screen_to_world(screen, vp);
         let back = cam.world_to_screen(world, vp);
-        assert!((back - screen).length() < 1e-3, "back={back:?} screen={screen:?}");
+        assert!(
+            (back - screen).length() < 1e-3,
+            "back={back:?} screen={screen:?}"
+        );
     }
 
     #[test]
@@ -291,8 +297,10 @@ mod tests {
         let affine = cam.to_vello_affine_ortho(w, h);
         let world_pt = Vec2::new(125.0, -80.0);
 
-        let affine_x = (affine[0] * world_pt.x as f64 + affine[2] * world_pt.y as f64 + affine[4]) as f32;
-        let affine_y = (affine[1] * world_pt.x as f64 + affine[3] * world_pt.y as f64 + affine[5]) as f32;
+        let affine_x =
+            (affine[0] * world_pt.x as f64 + affine[2] * world_pt.y as f64 + affine[4]) as f32;
+        let affine_y =
+            (affine[1] * world_pt.x as f64 + affine[3] * world_pt.y as f64 + affine[5]) as f32;
         let screen_pt = cam.world_to_screen(world_pt, vp);
 
         assert!((affine_x - screen_pt.x).abs() < 1e-3);
@@ -334,16 +342,25 @@ mod tests {
         // row2 = [0, 0, -(f+n)/(f-n), -2*f*n/(f-n)] = [0, 0, -11/9, -20/9]
         // row3 = [0, 0, -1, 0]
         let view_rm: [f64; 16] = [
-            1.0, 0.0, 0.0, 2.0,
-            0.0, 1.0, 0.0, -3.0,
-            0.0, 0.0, 1.0, 0.0,
-            0.0, 0.0, 0.0, 1.0,
+            1.0, 0.0, 0.0, 2.0, 0.0, 1.0, 0.0, -3.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
         ];
         let proj_rm: [f64; 16] = [
-            1.0, 0.0, 0.0, 0.0,
-            0.0, 1.0, 0.0, 0.0,
-            0.0, 0.0, -11.0 / 9.0, -20.0 / 9.0,
-            0.0, 0.0, -1.0, 0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -11.0 / 9.0,
+            -20.0 / 9.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
         ];
 
         let raw = RawCamera::from_gl_row_major_f64(&view_rm, &proj_rm);
@@ -374,16 +391,25 @@ mod tests {
         // f64 multiplication before narrowing avoids f32 intermediate cancellation/drift.
         let offset = 10_000_000.0_f64;
         let view_rm: [f64; 16] = [
-            1.0, 0.0, 0.0, -offset,
-            0.0, 1.0, 0.0, -offset,
-            0.0, 0.0, 1.0, -5.0,
-            0.0, 0.0, 0.0, 1.0,
+            1.0, 0.0, 0.0, -offset, 0.0, 1.0, 0.0, -offset, 0.0, 0.0, 1.0, -5.0, 0.0, 0.0, 0.0, 1.0,
         ];
         let proj_rm: [f64; 16] = [
-            1.0 / 3.0, 0.0, 0.0, 0.0,
-            0.0, 1.0 / 3.0, 0.0, 0.0,
-            0.0, 0.0, -2.0 / 99.0, -101.0 / 99.0,
-            0.0, 0.0, 0.0, 1.0,
+            1.0 / 3.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0 / 3.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -2.0 / 99.0,
+            -101.0 / 99.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
         ];
 
         let vp = RawCamera::view_proj_gl_row_major_f64(&view_rm, &proj_rm);
@@ -397,16 +423,40 @@ mod tests {
 
         // Verify exact transform on power-of-two ortho scale with large offset.
         let ortho_view_rm: [f64; 16] = [
-            1.0, 0.0, 0.0, -1_000_000.0,
-            0.0, 1.0, 0.0, -1_000_000.0,
-            0.0, 0.0, 1.0, -5.0,
-            0.0, 0.0, 0.0, 1.0,
+            1.0,
+            0.0,
+            0.0,
+            -1_000_000.0,
+            0.0,
+            1.0,
+            0.0,
+            -1_000_000.0,
+            0.0,
+            0.0,
+            1.0,
+            -5.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
         ];
         let ortho_proj_rm: [f64; 16] = [
-            0.125, 0.0, 0.0, 0.0,
-            0.0, 0.125, 0.0, 0.0,
-            0.0, 0.0, -2.0 / 99.0, -101.0 / 99.0,
-            0.0, 0.0, 0.0, 1.0,
+            0.125,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.125,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -2.0 / 99.0,
+            -101.0 / 99.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
         ];
         let vp_ortho = RawCamera::view_proj_gl_row_major_f64(&ortho_view_rm, &ortho_proj_rm);
         let clip = vp_ortho * Vec4::new(1_000_002.0, 999_997.0, 0.0, 1.0);

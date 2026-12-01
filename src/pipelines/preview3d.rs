@@ -623,17 +623,17 @@ impl DepthPeelPipelines {
         depth_format: wgpu::TextureFormat,
     ) -> Self {
         let occluder_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("tricore_preview3d_occluder_shader"),
+            label: Some("graphics_core_preview3d_occluder_shader"),
             source: wgpu::ShaderSource::Wgsl(OCCLUDER_WGSL.into()),
         });
         let resolve_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("tricore_preview3d_peel_resolve_shader"),
+            label: Some("graphics_core_preview3d_peel_resolve_shader"),
             source: wgpu::ShaderSource::Wgsl(RESOLVE_WGSL.into()),
         });
 
         let occluder_clipped_bgl =
             device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                label: Some("tricore_preview3d_occluder_clipped_bgl"),
+                label: Some("graphics_core_preview3d_occluder_clipped_bgl"),
                 entries: &[
                     wgpu::BindGroupLayoutEntry {
                         binding: 0,
@@ -659,13 +659,13 @@ impl DepthPeelPipelines {
             });
 
         let occluder_fast_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_preview3d_occluder_fast_layout"),
+            label: Some("graphics_core_preview3d_occluder_fast_layout"),
             bind_group_layouts: &[Some(camera_bgl)],
             immediate_size: 0,
         });
         let occluder_clipped_layout =
             device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some("tricore_preview3d_occluder_clipped_layout"),
+                label: Some("graphics_core_preview3d_occluder_clipped_layout"),
                 bind_group_layouts: &[Some(&occluder_clipped_bgl)],
                 immediate_size: 0,
             });
@@ -693,7 +693,7 @@ impl DepthPeelPipelines {
 
         let occluder_fast_pipeline =
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("tricore_preview3d_occluder_fast"),
+                label: Some("graphics_core_preview3d_occluder_fast"),
                 layout: Some(&occluder_fast_layout),
                 vertex: wgpu::VertexState {
                     module: &occluder_shader,
@@ -714,7 +714,7 @@ impl DepthPeelPipelines {
 
         let occluder_clipped_pipeline =
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("tricore_preview3d_occluder_clipped"),
+                label: Some("graphics_core_preview3d_occluder_clipped"),
                 layout: Some(&occluder_clipped_layout),
                 vertex: wgpu::VertexState {
                     module: &occluder_shader,
@@ -739,13 +739,13 @@ impl DepthPeelPipelines {
             });
 
         let clip_planes_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("tricore_preview3d_occluder_clip_planes"),
+            label: Some("graphics_core_preview3d_occluder_clip_planes"),
             size: (std::mem::size_of::<[f32; 4]>() * MAX_OCCLUDER_CLIP_PLANES) as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let clipped_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("tricore_preview3d_occluder_clipped_bg"),
+            label: Some("graphics_core_preview3d_occluder_clipped_bg"),
             layout: &occluder_clipped_bgl,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -763,19 +763,19 @@ impl DepthPeelPipelines {
                 device,
                 1024,
                 wgpu::BufferUsages::VERTEX,
-                "tricore_preview3d_occluder_vertices",
+                "graphics_core_preview3d_occluder_vertices",
             ),
             index_buffer: DynamicGpuBuffer::new(
                 device,
                 1024,
                 wgpu::BufferUsages::INDEX,
-                "tricore_preview3d_occluder_indices",
+                "graphics_core_preview3d_occluder_indices",
             ),
             instance_buffer: DynamicGpuBuffer::new(
                 device,
                 1024,
                 wgpu::BufferUsages::VERTEX,
-                "tricore_preview3d_occluder_instances",
+                "graphics_core_preview3d_occluder_instances",
             ),
             clip_planes_buffer,
             clipped_bind_group,
@@ -784,7 +784,7 @@ impl DepthPeelPipelines {
         };
 
         let peel_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_preview3d_peel_bgl"),
+            label: Some("graphics_core_preview3d_peel_bgl"),
             entries: &[
                 depth_tex_bgl_entry(0),
                 depth_tex_bgl_entry(1),
@@ -802,12 +802,12 @@ impl DepthPeelPipelines {
         });
 
         let tail_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_preview3d_tail_bgl"),
+            label: Some("graphics_core_preview3d_tail_bgl"),
             entries: &[depth_tex_bgl_entry(0), depth_tex_bgl_entry(1)],
         });
 
         let resolve_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_preview3d_resolve_bgl"),
+            label: Some("graphics_core_preview3d_resolve_bgl"),
             entries: &[
                 float_tex_bgl_entry(0),
                 depth_tex_bgl_entry(1),
@@ -825,23 +825,23 @@ impl DepthPeelPipelines {
         });
 
         let peel_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_preview3d_peel_layout"),
+            label: Some("graphics_core_preview3d_peel_layout"),
             bind_group_layouts: &[Some(camera_bgl), Some(&peel_bgl)],
             immediate_size: 0,
         });
         let tail_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_preview3d_tail_layout"),
+            label: Some("graphics_core_preview3d_tail_layout"),
             bind_group_layouts: &[Some(camera_bgl), Some(&tail_bgl)],
             immediate_size: 0,
         });
         let resolve_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_preview3d_resolve_layout"),
+            label: Some("graphics_core_preview3d_resolve_layout"),
             bind_group_layouts: &[Some(&resolve_bgl)],
             immediate_size: 0,
         });
 
         let peel_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("tricore_preview3d_peel_pipeline"),
+            label: Some("graphics_core_preview3d_peel_pipeline"),
             layout: Some(&peel_layout),
             vertex: wgpu::VertexState {
                 module: preview_shader,
@@ -881,7 +881,7 @@ impl DepthPeelPipelines {
         });
 
         let tail_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("tricore_preview3d_tail_pipeline"),
+            label: Some("graphics_core_preview3d_tail_pipeline"),
             layout: Some(&tail_layout),
             vertex: wgpu::VertexState {
                 module: preview_shader,
@@ -944,7 +944,7 @@ impl DepthPeelPipelines {
         });
 
         let resolve_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("tricore_preview3d_resolve_pipeline"),
+            label: Some("graphics_core_preview3d_resolve_pipeline"),
             layout: Some(&resolve_layout),
             vertex: wgpu::VertexState {
                 module: &resolve_shader,
@@ -984,7 +984,7 @@ impl DepthPeelPipelines {
                 _pad: [0; 3],
             };
             let buf = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("tricore_preview3d_peel_pass_uniform"),
+                label: Some("graphics_core_preview3d_peel_pass_uniform"),
                 size: std::mem::size_of::<PeelPassUniform>() as u64,
                 usage: wgpu::BufferUsages::UNIFORM,
                 mapped_at_creation: true,
@@ -1046,7 +1046,12 @@ impl DepthPeelPipelines {
         self.occluder_cache.upload_count += 1;
     }
 
-    fn ensure_scratch(&mut self, device: &wgpu::Device, width: u32, height: u32) -> &DepthPeelScratch {
+    fn ensure_scratch(
+        &mut self,
+        device: &wgpu::Device,
+        width: u32,
+        height: u32,
+    ) -> &DepthPeelScratch {
         let w = width.max(1);
         let h = height.max(1);
         let needs_alloc = self
@@ -1056,14 +1061,14 @@ impl DepthPeelPipelines {
         if needs_alloc {
             let (opaque_color_tex, opaque_color_view) = create_2d_scratch_texture(
                 device,
-                "tricore_peel_opaque_color",
+                "graphics_core_peel_opaque_color",
                 w,
                 h,
                 self.color_format,
             );
             let (opaque_depth_tex, opaque_depth_view) = create_2d_scratch_texture(
                 device,
-                "tricore_peel_opaque_depth",
+                "graphics_core_peel_opaque_depth",
                 w,
                 h,
                 self.depth_format,
@@ -1072,7 +1077,7 @@ impl DepthPeelPipelines {
             let peel_colors = std::array::from_fn::<_, PEEL_LAYER_COUNT, _>(|_| {
                 create_2d_scratch_texture(
                     device,
-                    "tricore_peel_layer_color",
+                    "graphics_core_peel_layer_color",
                     w,
                     h,
                     wgpu::TextureFormat::Rgba8Unorm,
@@ -1085,7 +1090,7 @@ impl DepthPeelPipelines {
             let peel_depths = std::array::from_fn::<_, PEEL_LAYER_COUNT, _>(|_| {
                 create_2d_scratch_texture(
                     device,
-                    "tricore_peel_layer_depth",
+                    "graphics_core_peel_layer_depth",
                     w,
                     h,
                     self.depth_format,
@@ -1097,14 +1102,14 @@ impl DepthPeelPipelines {
 
             let (tail_accum_tex, tail_accum_view) = create_2d_scratch_texture(
                 device,
-                "tricore_peel_tail_accum",
+                "graphics_core_peel_tail_accum",
                 w,
                 h,
                 wgpu::TextureFormat::Rgba16Float,
             );
             let (tail_meta_tex, tail_meta_view) = create_2d_scratch_texture(
                 device,
-                "tricore_peel_tail_meta",
+                "graphics_core_peel_tail_meta",
                 w,
                 h,
                 wgpu::TextureFormat::Rgba16Float,
@@ -1117,7 +1122,7 @@ impl DepthPeelPipelines {
                     &peel_depth_views[p - 1]
                 };
                 device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("tricore_preview3d_peel_bg"),
+                    label: Some("graphics_core_preview3d_peel_bg"),
                     layout: &self.peel_bgl,
                     entries: &[
                         wgpu::BindGroupEntry {
@@ -1137,7 +1142,7 @@ impl DepthPeelPipelines {
             });
 
             let tail_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("tricore_preview3d_tail_bg"),
+                label: Some("graphics_core_preview3d_tail_bg"),
                 layout: &self.tail_bgl,
                 entries: &[
                     wgpu::BindGroupEntry {
@@ -1154,7 +1159,7 @@ impl DepthPeelPipelines {
             });
 
             let resolve_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("tricore_preview3d_resolve_bg"),
+                label: Some("graphics_core_preview3d_resolve_bg"),
                 layout: &self.resolve_bgl,
                 entries: &[
                     wgpu::BindGroupEntry {
@@ -1389,12 +1394,12 @@ impl Preview3dPipeline {
         depth_format: Option<wgpu::TextureFormat>,
     ) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("tricore_preview3d_shader"),
+            label: Some("graphics_core_preview3d_shader"),
             source: wgpu::ShaderSource::Wgsl(PREVIEW3D_WGSL.into()),
         });
 
         let bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_preview3d_bgl"),
+            label: Some("graphics_core_preview3d_bgl"),
             entries: &[wgpu::BindGroupLayoutEntry {
                 binding: 0,
                 visibility: wgpu::ShaderStages::VERTEX,
@@ -1408,20 +1413,20 @@ impl Preview3dPipeline {
         });
 
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_preview3d_layout"),
+            label: Some("graphics_core_preview3d_layout"),
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
 
         let camera_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("tricore_preview3d_camera"),
+            label: Some("graphics_core_preview3d_camera"),
             size: std::mem::size_of::<PreviewCameraUniform>() as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
 
         let camera_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("tricore_preview3d_camera_bg"),
+            label: Some("graphics_core_preview3d_camera_bg"),
             layout: &bind_group_layout,
             entries: &[wgpu::BindGroupEntry {
                 binding: 0,
@@ -1433,7 +1438,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_points",
+            "graphics_core_preview3d_points",
             "vs_main",
             "fs_main",
             wgpu::PrimitiveTopology::PointList,
@@ -1446,7 +1451,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_lines",
+            "graphics_core_preview3d_lines",
             "vs_main",
             "fs_main",
             wgpu::PrimitiveTopology::LineList,
@@ -1459,7 +1464,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_line_strip",
+            "graphics_core_preview3d_line_strip",
             "vs_main",
             "fs_main",
             wgpu::PrimitiveTopology::LineStrip,
@@ -1472,7 +1477,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_opaque",
+            "graphics_core_preview3d_opaque",
             "vs_main",
             "fs_main",
             wgpu::PrimitiveTopology::TriangleList,
@@ -1485,7 +1490,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_translucent",
+            "graphics_core_preview3d_translucent",
             "vs_main",
             "fs_main",
             wgpu::PrimitiveTopology::TriangleList,
@@ -1498,7 +1503,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_translucent_depth_write",
+            "graphics_core_preview3d_translucent_depth_write",
             "vs_main",
             "fs_main",
             wgpu::PrimitiveTopology::TriangleList,
@@ -1511,7 +1516,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_points_depth_stamp",
+            "graphics_core_preview3d_points_depth_stamp",
             "vs_depth_stamp",
             "fs_depth_stamp",
             wgpu::PrimitiveTopology::PointList,
@@ -1524,7 +1529,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_lines_depth_stamp",
+            "graphics_core_preview3d_lines_depth_stamp",
             "vs_depth_stamp",
             "fs_depth_stamp",
             wgpu::PrimitiveTopology::LineList,
@@ -1537,7 +1542,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_line_strip_depth_stamp",
+            "graphics_core_preview3d_line_strip_depth_stamp",
             "vs_depth_stamp",
             "fs_depth_stamp",
             wgpu::PrimitiveTopology::LineStrip,
@@ -1550,7 +1555,7 @@ impl Preview3dPipeline {
             device,
             &pipeline_layout,
             &shader,
-            "tricore_preview3d_triangles_depth_stamp",
+            "graphics_core_preview3d_triangles_depth_stamp",
             "vs_depth_stamp",
             "fs_depth_stamp",
             wgpu::PrimitiveTopology::TriangleList,
@@ -1589,13 +1594,13 @@ impl Preview3dPipeline {
                 device,
                 4096,
                 wgpu::BufferUsages::VERTEX,
-                "tricore_preview3d_vertices",
+                "graphics_core_preview3d_vertices",
             ),
             index_buffer: DynamicGpuBuffer::new(
                 device,
                 1024,
                 wgpu::BufferUsages::INDEX,
-                "tricore_preview3d_indices",
+                "graphics_core_preview3d_indices",
             ),
             staged_vertices: Vec::new(),
             staged_indices: Vec::new(),
@@ -1707,7 +1712,10 @@ impl Preview3dPipeline {
         pass.set_bind_group(0, &self.camera_bind_group, &[]);
         pass.set_vertex_buffer(0, self.vertex_buffer.buffer.slice(..));
         if !self.staged_indices.is_empty() {
-            pass.set_index_buffer(self.index_buffer.buffer.slice(..), wgpu::IndexFormat::Uint32);
+            pass.set_index_buffer(
+                self.index_buffer.buffer.slice(..),
+                wgpu::IndexFormat::Uint32,
+            );
         }
 
         for draw in &self.staged_draws {
@@ -1746,7 +1754,10 @@ impl Preview3dPipeline {
                     0..1,
                 );
             } else {
-                pass.draw(draw.vertex_start..draw.vertex_start + draw.vertex_count, 0..1);
+                pass.draw(
+                    draw.vertex_start..draw.vertex_start + draw.vertex_count,
+                    0..1,
+                );
             }
         }
     }
@@ -1910,7 +1921,7 @@ impl Preview3dPipeline {
         if let Some(batch) = active_occluders {
             ran_pass_a0 = true;
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("tricore_preview3d_pass_a0_occluders"),
+                label: Some("graphics_core_preview3d_pass_a0_occluders"),
                 color_attachments: &[],
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                     view: &scratch.opaque_depth_view,
@@ -1960,7 +1971,7 @@ impl Preview3dPipeline {
                 wgpu::LoadOp::Clear(clear_depth.unwrap_or(1.0))
             };
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("tricore_preview3d_peel_opaque"),
+                label: Some("graphics_core_preview3d_peel_opaque"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &scratch.opaque_color_view,
                     resolve_target: None,
@@ -1985,7 +1996,10 @@ impl Preview3dPipeline {
             pass.set_bind_group(0, &self.camera_bind_group, &[]);
             pass.set_vertex_buffer(0, self.vertex_buffer.buffer.slice(..));
             if has_indices {
-                pass.set_index_buffer(self.index_buffer.buffer.slice(..), wgpu::IndexFormat::Uint32);
+                pass.set_index_buffer(
+                    self.index_buffer.buffer.slice(..),
+                    wgpu::IndexFormat::Uint32,
+                );
             }
             for draw in &self.staged_draws {
                 let pipeline = match draw.kind {
@@ -2003,7 +2017,10 @@ impl Preview3dPipeline {
                         0..1,
                     );
                 } else {
-                    pass.draw(draw.vertex_start..draw.vertex_start + draw.vertex_count, 0..1);
+                    pass.draw(
+                        draw.vertex_start..draw.vertex_start + draw.vertex_count,
+                        0..1,
+                    );
                 }
             }
         }
@@ -2011,7 +2028,7 @@ impl Preview3dPipeline {
         // Sub-passes 1..4: Front-to-back depth peeling passes p = 0..4 (single shared RenderPipeline).
         for p in 0..PEEL_LAYER_COUNT {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("tricore_preview3d_peel_layer"),
+                label: Some("graphics_core_preview3d_peel_layer"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &scratch.peel_color_views[p],
                     resolve_target: None,
@@ -2056,7 +2073,10 @@ impl Preview3dPipeline {
                             0..1,
                         );
                     } else {
-                        pass.draw(draw.vertex_start..draw.vertex_start + draw.vertex_count, 0..1);
+                        pass.draw(
+                            draw.vertex_start..draw.vertex_start + draw.vertex_count,
+                            0..1,
+                        );
                     }
                 }
             }
@@ -2065,7 +2085,7 @@ impl Preview3dPipeline {
         // Sub-pass 5: Tail pass (k > 4) into 2 Rgba16Float MRTs (no depth attachment).
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("tricore_preview3d_peel_tail"),
+                label: Some("graphics_core_preview3d_peel_tail"),
                 color_attachments: &[
                     Some(wgpu::RenderPassColorAttachment {
                         view: &scratch.tail_accum_view,
@@ -2124,7 +2144,10 @@ impl Preview3dPipeline {
                             0..1,
                         );
                     } else {
-                        pass.draw(draw.vertex_start..draw.vertex_start + draw.vertex_count, 0..1);
+                        pass.draw(
+                            draw.vertex_start..draw.vertex_start + draw.vertex_count,
+                            0..1,
+                        );
                     }
                 }
             }
@@ -2133,7 +2156,7 @@ impl Preview3dPipeline {
         // Sub-pass 6: Fullscreen Resolve -> main_target.color + main_target.depth.
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("tricore_preview3d_peel_resolve"),
+                label: Some("graphics_core_preview3d_peel_resolve"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: color_view,
                     resolve_target: None,
@@ -2226,7 +2249,7 @@ impl Preview3dPipeline {
         });
 
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("tricore_preview3d_pass"),
+            label: Some("graphics_core_preview3d_pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: color_view,
                 resolve_target: None,
@@ -2355,7 +2378,10 @@ mod tests {
         );
         // Right half (x=24, y=16): overlapped by AlwaysOnTop depth_stamp quad -> z == 0.0.
         let aot_z = depths[(16 * w + 24) as usize];
-        assert_eq!(aot_z, 0.0, "expected AlwaysOnTop depth_stamp z == 0.0, got {aot_z}");
+        assert_eq!(
+            aot_z, 0.0,
+            "expected AlwaysOnTop depth_stamp z == 0.0, got {aot_z}"
+        );
         // Corner (x=0, y=0): uncovered background -> z == 1.0.
         let bg_z = depths[0];
         assert_eq!(bg_z, 1.0, "expected background z == 1.0, got {bg_z}");

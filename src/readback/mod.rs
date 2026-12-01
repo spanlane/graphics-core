@@ -1,4 +1,4 @@
-//! CPU readback buffers for color and depth buffers (essential for SketchUp C Overlay and test harnesses).
+//! CPU readback buffers for color and depth buffers (for offscreen host overlays and test harnesses).
 
 use std::fmt;
 
@@ -103,6 +103,9 @@ fn map_buffer_sync(
         let _ = tx.send(res);
     });
 
+    #[cfg(target_arch = "wasm32")]
+    let _ = device;
+
     #[cfg(not(target_arch = "wasm32"))]
     device
         .poll(wgpu::PollType::wait_indefinitely())
@@ -138,7 +141,7 @@ impl ColorReadbackBuffer {
         let buffer_size = (row_pitch * height) as u64;
 
         let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("tricore_color_readback_buffer"),
+            label: Some("graphics_core_color_readback_buffer"),
             size: buffer_size,
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
             mapped_at_creation: false,
@@ -154,11 +157,7 @@ impl ColorReadbackBuffer {
     }
 
     /// Enqueues a copy from the offscreen color texture into this readback staging buffer.
-    pub fn copy_from_texture(
-        &self,
-        encoder: &mut wgpu::CommandEncoder,
-        texture: &wgpu::Texture,
-    ) {
+    pub fn copy_from_texture(&self, encoder: &mut wgpu::CommandEncoder, texture: &wgpu::Texture) {
         copy_texture_to_staging_buffer(
             encoder,
             texture,
@@ -272,7 +271,7 @@ impl ReadbackSurface {
     ) -> Result<&[u8], ReadbackError> {
         self.ensure_dimensions(device, texture.width(), texture.height());
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-            label: Some("tricore_readback_encoder"),
+            label: Some("graphics_core_readback_encoder"),
         });
         self.copy_from_texture(&mut encoder, texture)?;
         queue.submit(std::iter::once(encoder.finish()));
@@ -357,7 +356,7 @@ impl DepthReadbackBuffer {
         let buffer_size = (row_pitch * height) as u64;
 
         let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("tricore_depth_readback_buffer"),
+            label: Some("graphics_core_depth_readback_buffer"),
             size: buffer_size,
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
             mapped_at_creation: false,
@@ -373,11 +372,7 @@ impl DepthReadbackBuffer {
     }
 
     /// Enqueues a `DepthOnly` copy from the `Depth32Float` texture into this staging buffer.
-    pub fn copy_from_texture(
-        &self,
-        encoder: &mut wgpu::CommandEncoder,
-        texture: &wgpu::Texture,
-    ) {
+    pub fn copy_from_texture(&self, encoder: &mut wgpu::CommandEncoder, texture: &wgpu::Texture) {
         copy_texture_to_staging_buffer(
             encoder,
             texture,
@@ -484,7 +479,7 @@ impl DepthReadbackSurface {
     ) -> Result<&[f32], ReadbackError> {
         self.ensure_dimensions(device, depth_texture.width(), depth_texture.height());
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-            label: Some("tricore_depth_readback_encoder"),
+            label: Some("graphics_core_depth_readback_encoder"),
         });
         self.copy_from_texture(&mut encoder, depth_texture)?;
         queue.submit(std::iter::once(encoder.finish()));

@@ -13,7 +13,11 @@ impl TargetDimensions {
         Self {
             width: width.max(1),
             height: height.max(1),
-            scale_factor: if scale_factor > 0.0 { scale_factor } else { 1.0 },
+            scale_factor: if scale_factor > 0.0 {
+                scale_factor
+            } else {
+                1.0
+            },
         }
     }
 
@@ -149,7 +153,7 @@ impl OffscreenTarget {
         let phys_h = dimensions.physical_height().max(1);
 
         let color_desc = wgpu::TextureDescriptor {
-            label: Some("tricore_offscreen_color"),
+            label: Some("graphics_core_offscreen_color"),
             size: wgpu::Extent3d {
                 width: phys_w,
                 height: phys_h,
@@ -167,7 +171,7 @@ impl OffscreenTarget {
 
         let (depth_texture, depth_view) = if let Some(df) = depth_format {
             let depth_desc = wgpu::TextureDescriptor {
-                label: Some("tricore_offscreen_depth"),
+                label: Some("graphics_core_offscreen_depth"),
                 size: wgpu::Extent3d {
                     width: phys_w,
                     height: phys_h,

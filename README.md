@@ -1,6 +1,6 @@
 # graphics-core
 
-Shared low-level, host-agnostic WGPU graphics substrate extracted from `tricore`.
+Shared low-level, host-agnostic WGPU graphics substrate.
 
 ## Scope
 

@@ -8,7 +8,12 @@ use graphics_core::{
 
 fn pixel_at(pixels: &[u8], width: u32, x: u32, y: u32) -> [u8; 4] {
     let idx = ((y * width + x) * 4) as usize;
-    [pixels[idx], pixels[idx + 1], pixels[idx + 2], pixels[idx + 3]]
+    [
+        pixels[idx],
+        pixels[idx + 1],
+        pixels[idx + 2],
+        pixels[idx + 3],
+    ]
 }
 
 #[test]
@@ -69,7 +74,10 @@ fn preview3d_depth_occlusion_lines_points_and_translucency() {
         PreviewVertex3D::new([-0.9, -0.85, -0.2], [1.0, 1.0, 0.0, 1.0]),
         PreviewVertex3D::new([0.0, -0.85, -0.2], [1.0, 1.0, 0.0, 1.0]),
     ];
-    let points = [PreviewVertex3D::new([0.875, -0.875, -0.2], [0.0, 1.0, 1.0, 1.0])];
+    let points = [PreviewVertex3D::new(
+        [0.875, -0.875, -0.2],
+        [0.0, 1.0, 1.0, 1.0],
+    )];
 
     let mut encoder = gpu
         .device
@@ -107,7 +115,9 @@ fn preview3d_depth_occlusion_lines_points_and_translucency() {
     // Center (16, 16) -> translucent blue (0.5) over red -> (~127, 0, ~128, 255)
     let center = pixel_at(pixels, size, 16, 16);
     assert!(
-        (center[0] as i32 - 127).abs() <= 2 && center[1] == 0 && (center[2] as i32 - 128).abs() <= 2,
+        (center[0] as i32 - 127).abs() <= 2
+            && center[1] == 0
+            && (center[2] as i32 - 128).abs() <= 2,
         "unexpected center blend pixel: {center:?}"
     );
     // White line at y_ndc = 0.85 (row 2)
@@ -300,7 +310,10 @@ fn alpha_blit_composites_straight_and_premul_with_load_op_load() {
 
     let left = pixel_at(pixels, size, 2, 8);
     assert!(
-        (left[0] as i32 - 128).abs() <= 2 && left[1] == 0 && (left[2] as i32 - 127).abs() <= 2 && left[3] == 255,
+        (left[0] as i32 - 128).abs() <= 2
+            && left[1] == 0
+            && (left[2] as i32 - 127).abs() <= 2
+            && left[3] == 255,
         "unexpected straight composite left pixel: {left:?}"
     );
     // Right half must preserve existing blue target via LoadOp::Load.
@@ -368,7 +381,10 @@ fn alpha_blit_composites_straight_and_premul_with_load_op_load() {
         .expect("alpha_blit premul readback");
     let left2 = pixel_at(pixels2, size, 2, 8);
     assert!(
-        (left2[0] as i32 - 128).abs() <= 2 && left2[1] == 0 && (left2[2] as i32 - 127).abs() <= 2 && left2[3] == 255,
+        (left2[0] as i32 - 128).abs() <= 2
+            && left2[1] == 0
+            && (left2[2] as i32 - 127).abs() <= 2
+            && left2[3] == 255,
         "unexpected premul composite left pixel: {left2:?}"
     );
     assert_eq!(pixel_at(pixels2, size, 12, 8), [0, 0, 255, 255]);
@@ -501,9 +517,17 @@ fn composite_finalize_2_input_and_1_input_rgba_and_bgra() {
         let tr = pixel_at(pixels, size, 6, 1);
         let br = pixel_at(pixels, size, 6, 6);
         let (exp_tl, exp_bl, exp_tr) = if is_bgra {
-            ([85_i32, 0, 170, 192], [255_u8, 0, 0, 128], [0_u8, 255, 0, 128])
+            (
+                [85_i32, 0, 170, 192],
+                [255_u8, 0, 0, 128],
+                [0_u8, 255, 0, 128],
+            )
         } else {
-            ([170_i32, 0, 85, 192], [0_u8, 0, 255, 128], [0_u8, 255, 0, 128])
+            (
+                [170_i32, 0, 85, 192],
+                [0_u8, 0, 255, 128],
+                [0_u8, 255, 0, 128],
+            )
         };
         assert!(
             (tl[0] as i32 - exp_tl[0]).abs() <= 3
@@ -540,9 +564,17 @@ fn composite_finalize_2_input_and_1_input_rgba_and_bgra() {
         let tr = pixel_at(pixels, size, 6, 1);
         let br = pixel_at(pixels, size, 6, 6);
         let (exp_tl, exp_bl, exp_tr) = if is_bgra {
-            ([64_i32, 0, 128, 192], [128_u8, 0, 0, 128], [0_u8, 128, 0, 128])
+            (
+                [64_i32, 0, 128, 192],
+                [128_u8, 0, 0, 128],
+                [0_u8, 128, 0, 128],
+            )
         } else {
-            ([128_i32, 0, 64, 192], [0_u8, 0, 128, 128], [0_u8, 128, 0, 128])
+            (
+                [128_i32, 0, 64, 192],
+                [0_u8, 0, 128, 128],
+                [0_u8, 128, 0, 128],
+            )
         };
         assert!(
             (tl[0] as i32 - exp_tl[0]).abs() <= 2
@@ -594,9 +626,17 @@ fn composite_finalize_2_input_and_1_input_rgba_and_bgra() {
             .expect("1-input straight readback");
         let left = pixel_at(pixels, size, 1, 4);
         let right = pixel_at(pixels, size, 6, 4);
-        let exp_left = if is_bgra { [0, 0, 255, 128] } else { [255, 0, 0, 128] };
+        let exp_left = if is_bgra {
+            [0, 0, 255, 128]
+        } else {
+            [255, 0, 0, 128]
+        };
         assert_eq!(left, exp_left, "1-input straight left ({dst_format:?})");
-        assert_eq!(right, [0, 0, 0, 0], "1-input straight zero-alpha ({dst_format:?})");
+        assert_eq!(
+            right,
+            [0, 0, 0, 0],
+            "1-input straight zero-alpha ({dst_format:?})"
+        );
 
         // 4) 1-input finalize: straight [255, 0, 0, 128] -> Premultiplied [128, 0, 0, 128] (or BGRA [0, 0, 128, 128])
         let mut encoder = gpu
@@ -617,7 +657,11 @@ fn composite_finalize_2_input_and_1_input_rgba_and_bgra() {
             .expect("1-input premul readback");
         let tl = pixel_at(pixels, size, 1, 1);
         let bl = pixel_at(pixels, size, 1, 6);
-        let exp_tl = if is_bgra { [0, 0, 128, 128] } else { [128, 0, 0, 128] };
+        let exp_tl = if is_bgra {
+            [0, 0, 128, 128]
+        } else {
+            [128, 0, 0, 128]
+        };
         assert_eq!(tl, exp_tl, "1-input premul tl ({dst_format:?})");
         assert_eq!(bl, [0, 0, 0, 0], "1-input premul bl ({dst_format:?})");
     }
@@ -753,13 +797,33 @@ fn combined_depth_occlusion_preview3d_gizmo_stamp_and_overlay_stamp() {
 
     let depth_at = |x: u32, y: u32| depths[(y * size + x) as usize];
     // Top-left (8, 8): 3D preview only -> z = 0.5
-    assert!((depth_at(8, 8) - 0.5).abs() < 1e-4, "3d only: {}", depth_at(8, 8));
+    assert!(
+        (depth_at(8, 8) - 0.5).abs() < 1e-4,
+        "3d only: {}",
+        depth_at(8, 8)
+    );
     // Bottom-left inside gizmo (6, 24): gizmo stamped -> z = 0.0
-    assert!((depth_at(6, 24) - 0.0).abs() < 1e-6, "gizmo stamp: {}", depth_at(6, 24));
+    assert!(
+        (depth_at(6, 24) - 0.0).abs() < 1e-6,
+        "gizmo stamp: {}",
+        depth_at(6, 24)
+    );
     // Bottom-left outside gizmo (12, 24): 3D preview preserved -> z = 0.5
-    assert!((depth_at(12, 24) - 0.5).abs() < 1e-4, "3d preserved: {}", depth_at(12, 24));
+    assert!(
+        (depth_at(12, 24) - 0.5).abs() < 1e-4,
+        "3d preserved: {}",
+        depth_at(12, 24)
+    );
     // Top-right inside overlay (24, 8): overlay stamped -> z = 0.0
-    assert!((depth_at(24, 8) - 0.0).abs() < 1e-6, "overlay stamp: {}", depth_at(24, 8));
+    assert!(
+        (depth_at(24, 8) - 0.0).abs() < 1e-6,
+        "overlay stamp: {}",
+        depth_at(24, 8)
+    );
     // Bottom-right (24, 24): overlay.a == 0 -> background preserved -> z = 1.0
-    assert!((depth_at(24, 24) - 1.0).abs() < 1e-6, "background: {}", depth_at(24, 24));
+    assert!(
+        (depth_at(24, 24) - 1.0).abs() < 1e-6,
+        "background: {}",
+        depth_at(24, 24)
+    );
 }

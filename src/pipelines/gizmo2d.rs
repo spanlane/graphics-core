@@ -119,9 +119,9 @@ fn create_gizmo_pipeline(
     };
 
     let label = match (depth_format.is_some(), depth_write) {
-        (false, _) => "tricore_gizmo2d_color_pipeline",
-        (true, false) => "tricore_gizmo2d_depth_pipeline",
-        (true, true) => "tricore_gizmo2d_depth_stamp_pipeline",
+        (false, _) => "graphics_core_gizmo2d_color_pipeline",
+        (true, false) => "graphics_core_gizmo2d_depth_pipeline",
+        (true, true) => "graphics_core_gizmo2d_depth_stamp_pipeline",
     };
 
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -172,12 +172,12 @@ impl ScreenTrianglePipeline {
         depth_format: Option<wgpu::TextureFormat>,
     ) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("tricore_gizmo2d_shader"),
+            label: Some("graphics_core_gizmo2d_shader"),
             source: wgpu::ShaderSource::Wgsl(GIZMO2D_WGSL.into()),
         });
 
         let bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_gizmo2d_bgl"),
+            label: Some("graphics_core_gizmo2d_bgl"),
             entries: &[wgpu::BindGroupLayoutEntry {
                 binding: 0,
                 visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
@@ -191,20 +191,20 @@ impl ScreenTrianglePipeline {
         });
 
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_gizmo2d_layout"),
+            label: Some("graphics_core_gizmo2d_layout"),
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
 
         let uniform_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("tricore_gizmo2d_uniform"),
+            label: Some("graphics_core_gizmo2d_uniform"),
             size: std::mem::size_of::<GizmoViewportUniform>() as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
 
         let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("tricore_gizmo2d_bg"),
+            label: Some("graphics_core_gizmo2d_bg"),
             layout: &bind_group_layout,
             entries: &[wgpu::BindGroupEntry {
                 binding: 0,
@@ -215,10 +215,24 @@ impl ScreenTrianglePipeline {
         let color_only_pipeline =
             create_gizmo_pipeline(device, &pipeline_layout, &shader, color_format, None, false);
         let depth_pipeline = depth_format.map(|df| {
-            create_gizmo_pipeline(device, &pipeline_layout, &shader, color_format, Some(df), false)
+            create_gizmo_pipeline(
+                device,
+                &pipeline_layout,
+                &shader,
+                color_format,
+                Some(df),
+                false,
+            )
         });
         let depth_stamp_pipeline = depth_format.map(|df| {
-            create_gizmo_pipeline(device, &pipeline_layout, &shader, color_format, Some(df), true)
+            create_gizmo_pipeline(
+                device,
+                &pipeline_layout,
+                &shader,
+                color_format,
+                Some(df),
+                true,
+            )
         });
 
         Self {
@@ -232,19 +246,19 @@ impl ScreenTrianglePipeline {
                 device,
                 2048,
                 wgpu::BufferUsages::VERTEX,
-                "tricore_gizmo2d_vertices",
+                "graphics_core_gizmo2d_vertices",
             ),
             color_buffer: DynamicGpuBuffer::new(
                 device,
                 4096,
                 wgpu::BufferUsages::VERTEX,
-                "tricore_gizmo2d_colors",
+                "graphics_core_gizmo2d_colors",
             ),
             index_buffer: DynamicGpuBuffer::new(
                 device,
                 1024,
                 wgpu::BufferUsages::INDEX,
-                "tricore_gizmo2d_indices",
+                "graphics_core_gizmo2d_indices",
             ),
             prepared_index_count: 0,
         }
@@ -315,7 +329,10 @@ impl ScreenTrianglePipeline {
         pass.set_bind_group(0, &self.bind_group, &[]);
         pass.set_vertex_buffer(0, self.vertex_buffer.buffer.slice(..));
         pass.set_vertex_buffer(1, self.color_buffer.buffer.slice(..));
-        pass.set_index_buffer(self.index_buffer.buffer.slice(..), wgpu::IndexFormat::Uint32);
+        pass.set_index_buffer(
+            self.index_buffer.buffer.slice(..),
+            wgpu::IndexFormat::Uint32,
+        );
         pass.draw_indexed(0..self.prepared_index_count, 0, 0..1);
     }
 
@@ -350,7 +367,7 @@ impl ScreenTrianglePipeline {
         });
 
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("tricore_gizmo2d_pass"),
+            label: Some("graphics_core_gizmo2d_pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: color_view,
                 resolve_target: None,

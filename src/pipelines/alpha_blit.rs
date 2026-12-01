@@ -87,12 +87,12 @@ fn create_blit_pipeline(
 impl AlphaBlitPipeline {
     pub fn new(device: &wgpu::Device, dst_format: wgpu::TextureFormat) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("tricore_alpha_blit_shader"),
+            label: Some("graphics_core_alpha_blit_shader"),
             source: wgpu::ShaderSource::Wgsl(ALPHA_BLIT_WGSL.into()),
         });
 
         let bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("tricore_alpha_blit_bgl"),
+            label: Some("graphics_core_alpha_blit_bgl"),
             entries: &[
                 wgpu::BindGroupLayoutEntry {
                     binding: 0,
@@ -114,7 +114,7 @@ impl AlphaBlitPipeline {
         });
 
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("tricore_alpha_blit_sampler"),
+            label: Some("graphics_core_alpha_blit_sampler"),
             mag_filter: wgpu::FilterMode::Nearest,
             min_filter: wgpu::FilterMode::Nearest,
             mipmap_filter: wgpu::MipmapFilterMode::Nearest,
@@ -122,7 +122,7 @@ impl AlphaBlitPipeline {
         });
 
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("tricore_alpha_blit_layout"),
+            label: Some("graphics_core_alpha_blit_layout"),
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
@@ -133,7 +133,7 @@ impl AlphaBlitPipeline {
             &shader,
             dst_format,
             "fs_main_straight",
-            "tricore_alpha_blit_straight",
+            "graphics_core_alpha_blit_straight",
         );
         let premul_pipeline = create_blit_pipeline(
             device,
@@ -141,7 +141,7 @@ impl AlphaBlitPipeline {
             &shader,
             dst_format,
             "fs_main_premul",
-            "tricore_alpha_blit_premul",
+            "graphics_core_alpha_blit_premul",
         );
 
         Self {
@@ -159,7 +159,7 @@ impl AlphaBlitPipeline {
         src_view: &wgpu::TextureView,
     ) -> wgpu::BindGroup {
         device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("tricore_alpha_blit_bg"),
+            label: Some("graphics_core_alpha_blit_bg"),
             layout: &self.bind_group_layout,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -188,7 +188,7 @@ impl AlphaBlitPipeline {
         };
 
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("tricore_alpha_blit_pass"),
+            label: Some("graphics_core_alpha_blit_pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: dst_view,
                 resolve_target: None,
