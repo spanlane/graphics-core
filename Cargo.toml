@@ -4,11 +4,14 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/techton7/graphics-core"
+homepage = "https://github.com/techton7/graphics-core"
+documentation = "https://docs.rs/graphics-core"
 authors = ["GoCoder <gocoder7@gmail.com>"]
 description = "Shared low-level, host-agnostic WGPU graphics substrate for offscreen rendering, readback, 2D/camera math, and overlay/preview pipelines."
 readme = "README.md"
 keywords = ["wgpu", "graphics", "renderer", "viewport", "offscreen"]
 categories = ["rendering::graphics-api", "graphics"]
+exclude = [".github/**", "release-plz.toml"]
 autotests = false
 
 [dependencies]
