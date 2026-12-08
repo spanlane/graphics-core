@@ -4,7 +4,7 @@ Shared low-level, host-agnostic WGPU graphics substrate for offscreen rendering,
 
 [![Crates.io](https://img.shields.io/crates/v/graphics-core.svg)](https://crates.io/crates/graphics-core)
 [![docs.rs](https://docs.rs/graphics-core/badge.svg)](https://docs.rs/graphics-core)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/techton7/graphics-core/blob/main/LICENSE-MIT)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/spanlane/graphics-core/blob/main/LICENSE-MIT)
 
 ---
 
@@ -50,13 +50,13 @@ Strictly minimal runtime dependencies: `wgpu = "30"`, `bytemuck = "1"`, and `gla
 
 ## Ecosystem
 
-- [`tricore`](https://github.com/techton7/tricore): Higher-level WGPU graphics runtime and 3D scene core built on `graphics-core`.
+- [`tricore`](https://github.com/spanlane/tricore): Higher-level WGPU graphics runtime and 3D scene core built on `graphics-core`.
 
 ## License
 
 Dual-licensed under either of:
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/techton7/graphics-core/blob/main/LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
-- MIT License ([LICENSE-MIT](https://github.com/techton7/graphics-core/blob/main/LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/spanlane/graphics-core/blob/main/LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
+- MIT License ([LICENSE-MIT](https://github.com/spanlane/graphics-core/blob/main/LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
 
 at your option.
